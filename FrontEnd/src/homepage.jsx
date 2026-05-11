@@ -2,17 +2,17 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function HomePage() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const [videos, setVideos] = useState([]);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
     const fetchVideos = async () => {
       try {
         const res = await fetch("http://localhost:9999/", {
-          credentials: "include"
+          credentials: "include",
         });
         const data = await res.json();
 
@@ -50,62 +50,96 @@ export default function HomePage() {
     }
   };
 
-  if (loading) return <p>Loading videos...</p>;
+  if (loading) return <p className="loading-state">Loading videos...</p>;
+
+  const filteredVideos = videos.filter((video) =>
+    video.title.toLowerCase().includes(searchText.toLowerCase()) ||
+    video.category.toLowerCase().includes(searchText.toLowerCase()) ||
+    video.uploader?.fullName?.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   return (
-    <div style={{ maxWidth: "800px", margin: "auto", padding: "2rem" }}>
-      {/* Top Bar */}
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
-        <h2>🎥 OMNEK</h2>
-        <div>
+    <div className="page-shell">
+      <header className="yt-header">
+        <div className="header-left">
+          <button className="menu-button" type="button" aria-label="Menu">☰</button>
+          <div className="logo-block" onClick={() => navigate("/")}> 
+            <div className="logo-icon">OM</div>
+            <span className="logo-text">OMNEK</span>
+          </div>
+        </div>
+
+        <div className="header-search">
+          <input
+            type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Search videos"
+          />
+          <button type="button" onClick={() => {}} className="search-button">Search</button>
+        </div>
+
+        <div className="header-actions">
           {user ? (
             <>
-              <span style={{ marginRight: "10px" }}>Welcome, {user.fullName}</span>
-              <button onClick={handleLogout} style={{ marginRight: "5px",borderRadius:"5px",border:"1px solid black",padding:"2px",backgroundColor:"red" }}>Logout</button>
-              <button onClick={() => navigate("/u/profile")} style={{marginRight:"5px",borderRadius:"5px",border:"1px solid black",padding:"2px",backgroundColor:"purple" }}>Profile</button>
-              <button onClick={()=>navigate("/video/upload")} style={{marginRight:"5px",borderRadius:"5px",border:"1px solid black",padding:"2px",backgroundColor:"green" }}>Upload</button>
-              <button onClick={()=>navigate("/u/videos")} style={{marginRight:"5px",borderRadius:"5px",border:"1px solid black",padding:"2px",backgroundColor:"yellow" }}>My Videos</button>
+              <span className="welcome-text">Welcome, {user.fullName}</span>
+              <button className="action-button logout" onClick={handleLogout}>Logout</button>
+              <button className="action-button" onClick={() => navigate("/u/profile")}>Profile</button>
+              <button className="action-button" onClick={() => navigate("/video/upload")}>Upload</button>
+              <button className="action-button" onClick={() => navigate("/u/videos")}>My Videos</button>
             </>
-
           ) : (
-            <button onClick={() => navigate("/u/login")}>Login</button>
+            <button className="action-button" onClick={() => navigate("/u/login")}>Login</button>
           )}
         </div>
+      </header>
+
+      <section className="hero-banner">
+        <div>
+          <h1>Recommended videos</h1>
+          <p>Explore trends, creator uploads, and the latest from your community.</p>
+        </div>
+      </section>
+
+      <div className="category-strip">
+        {Array.from(new Set(videos.map((video) => video.category || "All"))).slice(0, 6).map((category) => (
+          <button key={category} type="button" className="category-pill">
+            {category}
+          </button>
+        ))}
       </div>
 
-      {/* Videos List */}
-      {videos.length > 0 ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "1rem" }}>
-          {videos.map((video) => (
-            <div 
-              key={video._id} 
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                overflow: "hidden",
-                background: "#fff",
-                cursor: "pointer"
-              }}
+      <main className="video-grid">
+        {filteredVideos.length > 0 ? (
+          filteredVideos.map((video) => (
+            <article
+              key={video._id}
+              className="video-card"
               onClick={() => navigate(`/video/${video._id}`)}
             >
-              <img 
-                src={video.thumbnailURL || "https://via.placeholder.com/250x140?text=No+Thumbnail"} 
-                alt={video.title} 
-                style={{ width: "100%", height: "140px", objectFit: "cover" }}
-              />
-              <div style={{ padding: "0.5rem" }}>
-                <h4 style={{ margin: "0 0 0.3rem 0" }}>{video.title}</h4>
-                <p style={{ fontSize: "0.85rem", color: "#555" }}>{video.category}</p>
-                <p style={{ fontSize: "0.8rem", color: "#777" }}>
-                  By {video.uploader?.fullName || "Unknown"} • {video.views} views
-                </p>
+              <div className="thumbnail-wrap">
+                <img
+                  src={video.thumbnailURL || "https://via.placeholder.com/400x225?text=No+Thumbnail"}
+                  alt={video.title}
+                  className="thumbnail"
+                />
+                <span className="video-duration">{video.duration || "00:00"}</span>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p>No videos available</p>
-      )}
+
+              <div className="video-card-body">
+                <div className="channel-avatar">{(video.uploader?.fullName || "U").charAt(0)}</div>
+                <div className="video-meta">
+                  <h2>{video.title}</h2>
+                  <p>{video.uploader?.fullName || "Unknown creator"}</p>
+                  <p>{video.views || 0} views • {video.category || "General"}</p>
+                </div>
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="empty-state">No videos match your search.</p>
+        )}
+      </main>
     </div>
   );
 }
