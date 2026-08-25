@@ -57,9 +57,9 @@ async function handleVerifyUser(req, res) {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: true,
       maxAge:3600000,
-      sameSite:"strict",
+      sameSite: "none",
     });
 
     return res.status(200).json({ message: "Login Successful!!", token });

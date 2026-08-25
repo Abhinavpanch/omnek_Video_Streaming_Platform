@@ -1,3 +1,4 @@
+import API_BASE from "./api";
 import { useState, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -68,7 +69,7 @@ export default function VideoUploadPage() {
       }
 
       await axios.post(
-        "http://localhost:9999/video/metaData",
+        `${API_BASE}/video/metaData`,
         {
           title,
           description,

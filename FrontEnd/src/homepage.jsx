@@ -1,3 +1,4 @@
+import API_BASE from "./api";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion";
@@ -92,7 +93,7 @@ export default function HomePage() {
   useEffect(() => {
     const fetchVideos = async () => {
       try {
-        const res = await fetch("http://localhost:9999/", { credentials: "include" });
+        const res = await fetch(`${API_BASE}/`, { credentials: "include" });
         const data = await res.json();
         if (res.ok) {
           setVideos(data.data.videos);
@@ -109,7 +110,7 @@ export default function HomePage() {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("http://localhost:9999/u/logout", {
+      const res = await fetch(`${API_BASE}/u/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -83,7 +83,7 @@ async function handleBringVideo(req, res) {
 
       res.cookie(cookieKey, "1", {
         maxAge: 1000 * 60 * 60 * 6,
-        sameSite: "lax",
+        sameSite: "none",
       });
     }
 

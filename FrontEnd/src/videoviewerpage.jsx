@@ -1,3 +1,4 @@
+import API_BASE from "./api";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,7 +24,7 @@ function VideoViewerPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch("http://localhost:9999/u/profile", { credentials: "include" })
+    fetch(`${API_BASE}/u/profile`, { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => { if (data) setCurrentUser(data); })
       .catch((err) => console.error("Error fetching current user:", err));
@@ -33,7 +34,7 @@ function VideoViewerPage() {
     async function fetchVideo() {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:9999/video/${id}`, { credentials: "include" });
+        const res = await fetch(`${API_BASE}/video/${id}`, { credentials: "include" });
         if (!res.ok) throw new Error("Failed to fetch video");
         const data = await res.json();
         setVideo(data.video);
@@ -49,7 +50,7 @@ function VideoViewerPage() {
   const handleVideoDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this video?")) return;
     try {
-      const res = await fetch(`http://localhost:9999/video/${id}`, {
+      const res = await fetch(`${API_BASE}/video/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -64,7 +65,7 @@ function VideoViewerPage() {
   const handleLikeVideo = async () => {
     if (!currentUser) return alert("Please log in first to like this video.");
     try {
-      const res = await fetch(`http://localhost:9999/video/${id}/like`, {
+      const res = await fetch(`${API_BASE}/video/${id}/like`, {
         method: "POST",
         credentials: "include",
       });
@@ -77,7 +78,7 @@ function VideoViewerPage() {
   const handleDislikeVideo = async () => {
     if (!currentUser) return alert("Please log in first to dislike this video.");
     try {
-      const res = await fetch(`http://localhost:9999/video/${id}/dislike`, {
+      const res = await fetch(`${API_BASE}/video/${id}/dislike`, {
         method: "POST",
         credentials: "include",
       });
@@ -90,7 +91,7 @@ function VideoViewerPage() {
   const handleToggleSubscribe = async () => {
     if (!currentUser) return alert("Please log in first to subscribe.");
     try {
-      const res = await fetch(`http://localhost:9999/video/${video.uploader._id}/subscribe`, {
+      const res = await fetch(`${API_BASE}/video/${video.uploader._id}/subscribe`, {
         method: "POST",
         credentials: "include",
       });

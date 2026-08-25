@@ -1,3 +1,4 @@
+import API_BASE from "./api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -12,7 +13,7 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch("http://localhost:9999/u/profile", { credentials: "include" });
+        const res = await fetch(`${API_BASE}/u/profile`, { credentials: "include" });
         if (!res.ok) throw new Error("Failed to fetch profile");
         const data = await res.json();
         setUser(data);
@@ -28,7 +29,7 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("http://localhost:9999/u/logout", {
+      const res = await fetch(`${API_BASE}/u/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

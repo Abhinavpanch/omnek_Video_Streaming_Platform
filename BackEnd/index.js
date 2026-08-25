@@ -24,7 +24,7 @@ mongoose.connect(process.env.MONGO_URL, {
 
 
 app.use(cors({
-  origin: "http://localhost:7199", 
+  origin: process.env.FRONTEND_URL || "http://localhost:7199", 
   credentials: true          
 }))
 app.use(express.json())

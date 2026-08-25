@@ -1,3 +1,4 @@
+import API_BASE from "./api";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring, AnimatePresence } from "framer-motion";
@@ -56,7 +57,7 @@ export default function MyVideosPage() {
   useEffect(() => {
     const handleUserVideos = async () => {
       try {
-        const res = await fetch("http://localhost:9999/u/videos", { credentials: "include" });
+        const res = await fetch(`${API_BASE}/u/videos`, { credentials: "include" });
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const data = await res.json();
         setVideos(data.videos || []);
