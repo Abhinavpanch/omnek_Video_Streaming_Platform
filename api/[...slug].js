@@ -1,11 +1,21 @@
 import bcrypt from "bcryptjs";
-function getBody(req) { return new Promise((resolve, reject) => { let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => { try { resolve(JSON.parse(body)); } catch (e) { resolve({}); } }); req.on("error", reject); }); }
 import jwt from "jsonwebtoken";
 import connectDB from "./_lib/db.js";
 import { User, Video } from "./_lib/models.js";
 import { verifyToken } from "./_lib/auth.js";
 
 const JWT_SECRET = process.env.SECRET_KEY || "omnek";
+
+function getBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      try { resolve(JSON.parse(body)); } catch (e) { resolve({}); }
+    });
+    req.on("error", reject);
+  });
+}
 
 function setCookie(res, name, value, maxAge) {
   res.setHeader("Set-Cookie", name + "=" + value + "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=" + (maxAge || 3600000));
@@ -39,7 +49,8 @@ export default async function handler(req, res) {
     if (slug[0] === "video" && slug.length === 2 && req.method === "DELETE") { const d = verifyToken(req); if (!d) return res.status(401).json({ message: "Not authenticated" }); const v = await Video.findById(slug[1]); if (!v) return res.status(404).json({ message: "Video not found" }); if (v.uploader.toString() !== d.id) return res.status(403).json({ message: "Not authorized" }); await Video.findByIdAndDelete(slug[1]); return res.json({ message: "Video Deleted Successfully!!" }); }
     if (slug[0] === "video" && slug.length === 3 && slug[2] === "like" && req.method === "POST") { const d = verifyToken(req); if (!d) return res.status(401).json({ message: "Not authenticated" }); const v = await Video.findById(slug[1]); if (!v) return res.status(404).json({ message: "Video not found" }); v.dislikes = v.dislikes.filter(function(u) { return u.toString() !== d.id; }); if (!v.likes.includes(d.id)) v.likes.push(d.id); await v.save(); return res.json({ message: "Video liked", likes: v.likes, dislikes: v.dislikes }); }
     if (slug[0] === "video" && slug.length === 3 && slug[2] === "dislike" && req.method === "POST") { const d = verifyToken(req); if (!d) return res.status(401).json({ message: "Not authenticated" }); const v = await Video.findById(slug[1]); if (!v) return res.status(404).json({ message: "Video not found" }); v.likes = v.likes.filter(function(u) { return u.toString() !== d.id; }); if (!v.dislikes.includes(d.id)) v.dislikes.push(d.id); await v.save(); return res.json({ message: "Video disliked", likes: v.likes, dislikes: v.dislikes }); }
-    if (slug[0] === "video" && slug.length === 3 && slug[2] === "subscribe" && req.method === "POST") { const d = verifyToken(req); if (!d) return res.status(401).json({ message: "Not authenticated" }); const cid = slug[1]; const uid = d.id; if (cid === uid) return res.status(400).json({ message: "You cannot subscribe to yourself" }); const ch = await User.findById(cid); const cu = await User.findById(uid); if (!ch || !cu) return res.status(404).json({ message: "User not found" }); const sub = ch.subscribers.includes(uid); if (sub) { ch.subscribers.pull(uid); cu.subscriptions.pull(cid); } else { ch.subscribers.push(uid); cu.subscriptions.push(cid); } await ch.save(); await cu.save(); return res.status(200).json({ message: sub ? "Unsubscribed" : "Subscribed", subscribed: !sub, channelSubscribers: ch.subscribers.length }); }
+    if (slug[0] === "video" && slug.length === 3 && slug[2] === "subscribe" && req.method === "POST") { const d = verifyToken(req); if (!d) return res.status(401).json({ message: "Not authenticated" }); const cid = slug[1]; const uid = d.id; if (cid === uid) return res.status(400).json({ message: "You cannot subscribe to yourself" }); const ch = await User.findById(cid); const cu = await User.findById(uid); if (!ch || !cu) return res.status(404).json({ message: "User not found" }); const sub = ch.subscribers.includes(uid); if (sub) { ch.subscribers.pull(uid); cu.subscriptions.pull(cid); } else { ch.subscribers.push(uid); cu.subscrip
+tions.push(cid); } await ch.save(); await cu.save(); return res.status(200).json({ message: sub ? "Unsubscribed" : "Subscribed", subscribed: !sub, channelSubscribers: ch.subscribers.length }); }
     return res.status(404).json({ message: "Route not found" });
   } catch (err) { console.error("API Error:", err); return res.status(500).json({ message: "Internal Server Error" }); }
 }
