@@ -1,14 +1,7 @@
 {
-  "version": 2,
   "installCommand": "cd FrontEnd && npm install && cd ../api && npm install",
   "buildCommand": "cd FrontEnd && npm run build",
   "outputDirectory": "FrontEnd/dist",
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/index.js"
-    }
-  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",
