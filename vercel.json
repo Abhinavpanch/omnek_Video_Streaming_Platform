@@ -4,6 +4,10 @@
   "outputDirectory": "FrontEnd/dist",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/[...slug]"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
