@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 const JWT_SECRET = process.env.SECRET_KEY || "omnek";
 
 export function verifyToken(req) {
-  const cookieHeader = req.headers.get("cookie") || "";
+  const cookieHeader = req.headers.cookie || "";
   const cookies = Object.fromEntries(
     cookieHeader.split(";").map((c) => {
       const [key, ...val] = c.split("=");
@@ -13,7 +13,7 @@ export function verifyToken(req) {
 
   const token =
     cookies.token ||
-    req.headers.get("authorization")?.split(" ")[1];
+    req.headers.authorization?.split(" ")[1];
 
   if (!token) return null;
 
