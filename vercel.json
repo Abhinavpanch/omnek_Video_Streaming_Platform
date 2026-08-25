@@ -1,5 +1,5 @@
 {
-  "installCommand": "cd FrontEnd && npm install && cd ../api && npm install",
+  "installCommand": "npm install && cd FrontEnd && npm install",
   "buildCommand": "cd FrontEnd && npm run build",
   "outputDirectory": "FrontEnd/dist",
   "rewrites": [
